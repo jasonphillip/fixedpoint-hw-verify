@@ -137,11 +137,11 @@ With no split named, the task set loads `val`, the public validation split. Name
 `split="train_pool"` in Python or `--taskset.split train_pool` on the command line. A request for `held_out_test`
 fails in this release with an error that says so. No other split is loaded in its place.
 
-The split files hold task text revision 2. It is the output of `build_prompt` for the same records: revision 2
-has the ids, seeds and specifications of revision 1, the text of package 0.1.0, and differs only in the prompt
-field. The text now states the import rule and, for lookup-table tasks, the definition of the tie rule. A reader
-of the files and a user of the task set get the same text. `fixedpoint_hw_verify/data/MANIFEST.json` records the
-revision and the file hashes.
+The split files hold task text revision 3. It is the output of `build_prompt` for the same records: every
+revision has the ids, seeds and specifications of revision 1, the text of package 0.1.0, and differs only in the
+prompt field. The text states the import rule and, for lookup-table tasks, the definition of the tie rule. A
+reader of the files and a user of the task set get the same text. `fixedpoint_hw_verify/data/MANIFEST.json`
+records the revision and the file hashes.
 
 ## Use with Verifiers
 
@@ -185,12 +185,21 @@ grader. The package holds no model, no model outputs and no training code.
 
 ## Versions
 
-Version 0.1.1 is the first public version. It corrects the import handling and the lookup-table check of version
-0.1.0, which was not published, and it carries task text revision 2. `CHANGELOG.md` lists each correction with a
-command that reproduces it. A result that was graded with 0.1.0 belongs to 0.1.0 and to task text revision 1.
+Three numbers describe a result. Record all three with every result.
 
-`fixedpoint_hw_verify.__version__` and `fixedpoint_hw_verify.sandbox_grader.GRADER_VERSION` name the version in
-use. Record them with every result.
+- The package version, `fixedpoint_hw_verify.__version__`. This package is 0.1.2.
+- The grader version, `fixedpoint_hw_verify.sandbox_grader.GRADER_VERSION`. It is 0.1.1 and changes only when
+  grading changes.
+- The task text revision, recorded in `fixedpoint_hw_verify/data/MANIFEST.json`. This package holds revision 3.
+
+Grader 0.1.1 corrects the import handling and the lookup-table check of grader 0.1.0. No earlier package version
+was published. `CHANGELOG.md` lists each change with a command that reproduces it.
+
+## Historical study
+
+Package 0.1.0 was used in one fine-tuning study in December 2026. `docs/study-2026-12.md` gives its aggregate
+results, the checks behind them and their limits. That study read task text revision 1 and used grader 0.1.0. Its
+numbers are not results of the current task text.
 
 ## Development
 
@@ -222,6 +231,7 @@ fixedpoint_hw_verify/
 examples/grade_one_task.py
 tests/
 scripts/check_release.sh, scripts/check_dist.py
+docs/study-2026-12.md
 CHANGELOG.md
 ```
 

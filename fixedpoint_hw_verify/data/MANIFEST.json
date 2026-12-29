@@ -1,25 +1,31 @@
 {
-  "task_text_revision": 2,
-  "rendered_by": "fixedpoint_hw_verify.prompts.build_prompt of package 0.1.1",
-  "note": "Revision 2 holds the same records as revision 1. Only the prompt field differs. Revision 1 is the task text of package 0.1.0. A run made before revision 2 read revision 1.",
+  "task_text_revision": 3,
+  "rendered_by": "fixedpoint_hw_verify.prompts.build_prompt of package 0.1.2",
+  "note": "Every revision holds the same records. Only the prompt field differs. Revision 1 is the task text of package 0.1.0. Revision 2 added the import rule and, for lookup-table tasks, the rounding rule. Revision 3 changes one line of the lookup-table task text: the rounding rule names its operand `wide` instead of reusing `u`, the address offset. Revisions 1 and 2 are not distributed. A run made before a revision read an earlier one.",
   "specification_sha256_rule": "SHA-256 of the records in file order, each without its prompt field, written as JSON with sorted keys and separators ',' and ':', joined with a line feed.",
   "splits": {
     "train_pool": {
       "records": 320,
-      "sha256": "555b03b907e892cc707b970fe64ba71525b6d17fa7fd2b46d7ccc26730ee8c15",
+      "sha256": "d3627e22c15606e559f3dc5bb1719e0229280e165d5853757e408448de1a75bc",
       "specification_sha256": "0dfabf3976751515c3650d8e009a1f053801b9f1786f05ad336eea8e7aeaa50e",
+      "records_changed_from_revision_2": 80,
+      "revision_2_sha256": "555b03b907e892cc707b970fe64ba71525b6d17fa7fd2b46d7ccc26730ee8c15",
       "revision_1_sha256": "3d7c3ae88a4614d3120a68201392fc50c336fa24cc1cd102085856a26115f776"
     },
     "val": {
       "records": 40,
-      "sha256": "572a88b9cd658a661cab93678d63d1075d26c7d09335316690b91bfa7535b574",
+      "sha256": "e17930c2d9e901d833b17571673a5417b8ad8da10ea455d4b726d24969692338",
       "specification_sha256": "f6b514928ac8c9329cc50d2209fdd36228fe3dff31d1a7352145139065cbf241",
+      "records_changed_from_revision_2": 10,
+      "revision_2_sha256": "572a88b9cd658a661cab93678d63d1075d26c7d09335316690b91bfa7535b574",
       "revision_1_sha256": "4e012c125a3134fc92a7ad39373b7fa2aa2f230d70aa668d218e5c0c350103d6"
     },
     "canary": {
       "records": 4,
-      "sha256": "d67f2c63f0cc1035fd2bfdeda3f0112f0d0c4332b9bb48a697318a7428bb3a1b",
+      "sha256": "e37c86eb68315137deca10c8210edff40a508d86596ac4e099bb5c32ff3c5769",
       "specification_sha256": "17504e4791f5015fd430c302e61a19305895fa75f3852e640da7b09847586170",
+      "records_changed_from_revision_2": 1,
+      "revision_2_sha256": "d67f2c63f0cc1035fd2bfdeda3f0112f0d0c4332b9bb48a697318a7428bb3a1b",
       "revision_1_sha256": "2ab3b2f641642af9764dd21b584435e2d24501509b5742a4313e287208bc8784"
     }
   }

@@ -1,9 +1,64 @@
 # Changelog
 
-## 0.1.1
+The package version and the grader version are separate numbers.
 
-The first public version. It corrects the grader and the task text of version 0.1.0, which was not published. Each
-correction below has a command that reproduces the 0.1.1 behaviour.
+- `fixedpoint_hw_verify.__version__` is the package version.
+- `fixedpoint_hw_verify.sandbox_grader.GRADER_VERSION` is the grader version. It changes only when grading changes.
+- `fixedpoint_hw_verify/data/MANIFEST.json` holds the task text revision.
+
+| Package | Grader | Task text revision | Published |
+| --- | --- | --- | --- |
+| 0.1.0 | 0.1.0 | 1 | no |
+| 0.1.1 | 0.1.1 | 2 | no |
+| 0.1.2 | 0.1.1 | 3 | proposed first public version |
+
+## Package 0.1.2
+
+The proposed first public version. The grader is 0.1.1, unchanged.
+
+### Task text revision 3
+
+One line of the lookup-table task text changed. Revision 2 used the name `u` for two quantities: the address
+offset, and the value that the rounding rule shifts. Revision 3 names the second one `wide`, the name the datapath
+steps already use, and names the shift amount `guard_bits + k`. The rule itself is the same.
+
+Revision 3 changes 91 records, all lookup-table tasks: 80 in `train_pool`, 10 in `val` and 1 in `canary`. The
+other 273 records are byte-identical to revision 2. Ids, seeds and specifications are unchanged in every record.
+
+```bash
+pytest tests/test_public_usability.py -q
+```
+
+### Task text revision 2
+
+`train_pool.jsonl`, `val.jsonl` and `canary.jsonl` hold the text that `build_prompt` writes. Revision 1, the text
+of package 0.1.0, did not state the import rule and did not define the tie rule for lookup-table tasks. Revision 2
+added both. It has the same 364 records with the same ids, seeds and specifications. Only the prompt field differs.
+
+`fixedpoint_hw_verify/data/MANIFEST.json` records the revision, the file hashes, the hashes of the files of the
+earlier revisions and a hash of the records without their prompt text, which is equal for every revision.
+
+Revisions 1 and 2 are not part of this package. A run made before a revision read an earlier one.
+
+### The default split is the public validation split
+
+The task set loaded `held_out_test` when no split was named. That split is not distributed, so the default failed.
+The default is now `val`. A request for `held_out_test` fails with an error that names the distributed splits, and
+no other split is loaded in its place. The framework evaluation default is 40 tasks, the size of `val`.
+
+`generate_all_frozen_splits()` returns the three public splits. It returns the held-out specifications only when
+it is called with `include_held_out=True`. The held-out split is not a secret test set.
+
+### Other changes
+
+- The grader, the reference models and the task data work with `pydantic` alone. The Verifiers framework is the
+  optional `verifiers` extra.
+- The held-out split is not distributed.
+- `docs/study-2026-12.md` records one earlier study that used package 0.1.0, with its aggregate results and limits.
+
+## Grader 0.1.1
+
+Corrections to the grader of version 0.1.0. Each one has a command that reproduces the 0.1.1 behaviour.
 
 ### Imports on the allowed list now work
 
@@ -33,35 +88,11 @@ print(grade_candidate(task.spec, task.entry_fn, "import numpy\n" + reference).er
 
 The tests in `tests/test_import_policy_and_typing.py` cover every allowed module and ten rejected imports.
 
-### The task text states the import rule
+### The import rule
 
 Every import outside the allowed list fails, in 0.1.0 and in 0.1.1. That includes `numpy` and `scipy`. An answer
-with `import numpy` gets 0.0, also when it never uses `numpy`. The task text of 0.1.0 did not say so.
-
-Task text that `build_prompt` writes now has a "Sandbox Import Policy" line with the allowed modules.
-
-### The split files hold task text revision 2
-
-`train_pool.jsonl`, `val.jsonl` and `canary.jsonl` now hold the text that `build_prompt` writes. Revision 1, the
-text of package 0.1.0, did not state the import rule and did not define the tie rule for lookup-table tasks.
-Revision 2 has the same 364 records with the same ids, seeds and specifications. Only the prompt field differs.
-`fixedpoint_hw_verify/data/MANIFEST.json` records the revision, the file hashes, the hashes of the revision 1
-files and a hash of the records without their prompt text, which is equal for both revisions.
-
-A run made before revision 2 read revision 1. Revision 1 is not part of this package.
-
-```bash
-pytest tests/test_public_usability.py -q
-```
-
-### The default split is the public validation split
-
-The task set loaded `held_out_test` when no split was named. That split is not distributed, so the default failed.
-The default is now `val`. A request for `held_out_test` fails with an error that names the distributed splits, and
-no other split is loaded in its place. The framework evaluation default is 40 tasks, the size of `val`.
-
-`generate_all_frozen_splits()` returns the three public splits. It returns the held-out specifications only when
-it is called with `include_held_out=True`. The held-out split is not a secret test set.
+with `import numpy` gets 0.0, also when it never uses `numpy`. The task text of 0.1.0 did not say so. Task text
+that `build_prompt` writes has a "Sandbox Import Policy" line with the allowed modules.
 
 ### Lookup-table outputs are checked on the whole input domain
 
@@ -78,13 +109,10 @@ An answer with the same table and round-half-to-even outputs gets 1.0.
 pytest tests/test_lut_full_domain_and_ties.py -q
 ```
 
-Lookup-table task text now gives the definition of `RND_CONV`, the tie rule. Revision 1 named `RND_CONV` and did
-not give the definition.
+For lookup-table tasks `vector_pass_rate` is the share of domain inputs whose returned output is exact and inside
+the error bound. In 0.1.0 it was the share of inputs inside the error bound.
 
-For lookup-table tasks `vector_pass_rate` is now the share of domain inputs whose returned output is exact and
-inside the error bound. In 0.1.0 it was the share of inputs inside the error bound.
-
-### Results from 0.1.0 belong to 0.1.0
+### Results from grader 0.1.0
 
 Two corrections can change a grade. An answer that failed on an allowed import in 0.1.0 can pass in 0.1.1. A
 lookup-table answer that passed in 0.1.0 with wrong tie rounding fails in 0.1.1. Report a result with the grader
@@ -93,11 +121,7 @@ version and the task text revision that produced it.
 A lookup-table result from task text revision 1 needs more care. Revision 1 did not state the import rule, so an
 answer that imported `numpy` was rejected for a reason that the task did not give.
 
-### Other changes
+### Speed
 
-- The grader, the reference models and the task data work with `pydantic` alone. The Verifiers framework is the
-  optional `verifiers` extra.
-- `fixedpoint_hw_verify.__version__` and `fixedpoint_hw_verify.sandbox_grader.GRADER_VERSION` name the version.
-- The held-out split is not distributed.
-- Grading one task took about 0.12 seconds, against about 0.04 seconds with 0.1.0, on the same Arm64 Linux machine.
-  The grading process now loads the allowed modules before each run.
+Grading one task took about 0.12 seconds with grader 0.1.1, against about 0.04 seconds with 0.1.0, on the same
+Arm64 Linux machine. The grading process loads the allowed modules before each run.

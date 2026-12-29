@@ -102,7 +102,7 @@ def _uniform_grid_lut_candidate(spec: LutNonlinearSpec, *, tie_mode: str, endpoi
 
 
 def test_version_and_lut_prompt_rounding_definition() -> None:
-    assert fixedpoint_hw_verify.__version__ == "0.1.1"
+    assert fixedpoint_hw_verify.__version__ == "0.1.2"
     assert GRADER_VERSION == "0.1.1"
     rendered = build_prompt(SPEC_EASY_RSQRT_10B, "design_and_eval_lut")
     assert "RND_CONV" in rendered

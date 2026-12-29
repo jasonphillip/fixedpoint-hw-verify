@@ -31,6 +31,7 @@ SDIST_EXTRA_FILES = {
     "README.md",
     "pyproject.toml",
     "uv.lock",
+    "docs/study-2026-12.md",
     "examples/grade_one_task.py",
     "scripts/check_dist.py",
     "scripts/check_release.sh",
@@ -41,6 +42,7 @@ SDIST_EXTRA_FILES = {
     "tests/test_math_and_splits.py",
     "tests/test_public_usability.py",
     "tests/test_release.py",
+    "tests/test_study_note.py",
 }
 # A licence file is allowed in both archives once the project has one.
 OPTIONAL = re.compile(r"^(LICEN[CS]E(\.\w+)?|.*\.dist-info/licenses/LICEN[CS]E(\.\w+)?)$")

@@ -28,20 +28,27 @@ needs_verifiers = pytest.mark.skipif(not HAS_VERIFIERS, reason="needs the option
 PUBLIC_SPLITS = ("train_pool", "val", "canary")
 HELD_OUT = "held_out" + "_test"
 
-# Identity of the records without their prompt text. These values are the same for task text revision 1
-# (package 0.1.0) and revision 2. A change here means a task, a seed or a specification changed.
+# Identity of the records without their prompt text. These values are the same for every task text revision.
+# A change here means a task, a seed or a specification changed.
 SPECIFICATION_SHA256 = {
     "train_pool": "0dfabf3976751515c3650d8e009a1f053801b9f1786f05ad336eea8e7aeaa50e",
     "val": "f6b514928ac8c9329cc50d2209fdd36228fe3dff31d1a7352145139065cbf241",
     "canary": "17504e4791f5015fd430c302e61a19305895fa75f3852e640da7b09847586170",
 }
-# SHA-256 of the revision 1 files, kept to say what revision 2 was made from. Revision 1 is not distributed.
+# SHA-256 of the files of the earlier revisions, kept to say what the current files were made from.
+# Revisions 1 and 2 are not distributed.
 REVISION_1_SHA256 = {
     "train_pool": "3d7c3ae88a4614d3120a68201392fc50c336fa24cc1cd102085856a26115f776",
     "val": "4e012c125a3134fc92a7ad39373b7fa2aa2f230d70aa668d218e5c0c350103d6",
     "canary": "2ab3b2f641642af9764dd21b584435e2d24501509b5742a4313e287208bc8784",
 }
+REVISION_2_SHA256 = {
+    "train_pool": "555b03b907e892cc707b970fe64ba71525b6d17fa7fd2b46d7ccc26730ee8c15",
+    "val": "572a88b9cd658a661cab93678d63d1075d26c7d09335316690b91bfa7535b574",
+    "canary": "d67f2c63f0cc1035fd2bfdeda3f0112f0d0c4332b9bb48a697318a7428bb3a1b",
+}
 EXPECTED_COUNTS = {"train_pool": 320, "val": 40, "canary": 4}
+LOOKUP_TABLE_COUNTS = {"train_pool": 80, "val": 10, "canary": 1}
 
 
 def _data(name: str) -> bytes:
@@ -100,7 +107,29 @@ def test_lookup_table_text_gives_the_tie_rule_and_separates_error_bound_from_exa
 
 
 @pytest.mark.parametrize("split", PUBLIC_SPLITS)
-def test_revision_2_keeps_every_id_seed_and_specification(split: str) -> None:
+def test_lookup_table_text_uses_one_name_for_one_quantity(split: str) -> None:
+    lut = [rec for rec in _records(split) if rec.family == "lut_nonlinear"]
+    assert len(lut) == LOOKUP_TABLE_COUNTS[split]
+    for rec in lut:
+        rule = [line for line in rec.prompt.splitlines() if line.startswith("- **Rounding Definition:**")]
+        assert len(rule) == 1, rec.id
+        # `u` is the address offset everywhere in this text, so the rounding rule must not use it.
+        assert "unsigned address offset `u" in rec.prompt, rec.id
+        assert "`u`" not in rule[0] and " u " not in rule[0] and "= u " not in rule[0], rec.id
+        assert "of `wide`, with `shift = guard_bits + k`" in rule[0], rec.id
+        assert "`q0 = wide >> shift`" in rule[0] and "`rem = wide & ((1 << shift) - 1)`" in rule[0], rec.id
+
+
+def test_lookup_table_rounding_rule_is_the_general_rule_with_its_operand_named() -> None:
+    from fixedpoint_hw_verify import prompts
+
+    general = prompts._ROUNDING_DOCS["RND_CONV"]
+    lookup_table = prompts._LUT_ROUNDING_DOC
+    assert lookup_table.replace(" of `wide`, with `shift = guard_bits + k`", "").replace("wide", "u") == general
+
+
+@pytest.mark.parametrize("split", PUBLIC_SPLITS)
+def test_every_revision_keeps_every_id_seed_and_specification(split: str) -> None:
     blob = _data(f"{split}.jsonl")
     assert _specification_sha256(blob) == SPECIFICATION_SHA256[split]
     records = _records(split)
@@ -112,7 +141,7 @@ def test_revision_2_keeps_every_id_seed_and_specification(split: str) -> None:
 
 def test_manifest_describes_the_distributed_files() -> None:
     manifest = json.loads(_data("MANIFEST.json"))
-    assert manifest["task_text_revision"] == 2
+    assert manifest["task_text_revision"] == 3
     assert set(manifest["splits"]) == set(PUBLIC_SPLITS)
     for split, entry in manifest["splits"].items():
         blob = _data(f"{split}.jsonl")
@@ -120,6 +149,8 @@ def test_manifest_describes_the_distributed_files() -> None:
         assert entry["records"] == EXPECTED_COUNTS[split]
         assert entry["specification_sha256"] == SPECIFICATION_SHA256[split] == _specification_sha256(blob)
         assert entry["revision_1_sha256"] == REVISION_1_SHA256[split] != entry["sha256"]
+        assert entry["revision_2_sha256"] == REVISION_2_SHA256[split] != entry["sha256"]
+        assert entry["records_changed_from_revision_2"] == LOOKUP_TABLE_COUNTS[split]
     names = sorted(
         p.name for p in files("fixedpoint_hw_verify").joinpath("data").iterdir() if p.name != HELD_OUT + ".jsonl"
     )

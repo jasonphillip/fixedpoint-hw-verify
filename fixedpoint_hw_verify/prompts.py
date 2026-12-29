@@ -39,6 +39,16 @@ _ROUNDING_DOCS: dict[RoundingMode, str] = {
 }
 
 
+# Lookup-table task text uses `u` for the address offset. Its rounding rule therefore names its own operand,
+# `wide`, and its own shift amount. The rule is the `RND_CONV` rule above with those two names.
+_LUT_ROUNDING_DOC = (
+    "`RND_CONV` (convergent round-to-nearest-even) of `wide`, with `shift = guard_bits + k`: "
+    "let `q0 = wide >> shift`, "
+    "`rem = wide & ((1 << shift) - 1)`, and `half = 1 << (shift - 1)` (for `shift > 0`; no-op when `shift == 0`). "
+    "Return `q0` if `rem < half`, `q0 + 1` if `rem > half`, and `q0 + (q0 & 1)` on an exact tie `rem == half`."
+)
+
+
 def _overflow_doc(ovf: OverflowMode, width: int, signed: bool) -> str:
     if signed:
         lo = -(1 << (width - 1))
@@ -232,7 +242,7 @@ def _prompt_lut(spec: LutNonlinearSpec, entry_fn: str) -> str:
         f"  3. `wide = (lut[idx] << k) + frac * (lut[idx + 1] - lut[idx])`.\n"
         f"  4. Right-shift `wide` by `guard_bits + k` using `RND_CONV` (round-to-nearest-even) and clamp (`SAT`) "
         f"to `[{out_lo}, {out_hi}]`.\n"
-        f"- **Rounding Definition:** {_ROUNDING_DOCS['RND_CONV']}\n"
+        f"- **Rounding Definition:** {_LUT_ROUNDING_DOC}\n"
         f"- **Full-Domain Accuracy Requirement:** Across all `{1 << spec.w_in}` inputs in the domain, "
         f"the hardware interpolator output `y_hw(x_raw)` using your `lut` must satisfy "
         f"`max_ulp_err = max(|y_hw(x_raw) - target_q(x_raw)|) <= {spec.max_ulp_err}`.\n"

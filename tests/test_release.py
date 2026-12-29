@@ -32,12 +32,12 @@ from fixedpoint_hw_verify.specs import FrozenTaskRecord
 HAS_VERIFIERS = importlib.util.find_spec("verifiers") is not None
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "grade_one_task.py"
 
-# SHA-256 and record count of each public split, task text revision 2. A change here means a file changed.
+# SHA-256 and record count of each public split, task text revision 3. A change here means a file changed.
 # tests/test_public_usability.py pins the part that must never change: ids, seeds and specifications.
 PUBLIC_SPLITS = {
-    "train_pool": ("555b03b907e892cc707b970fe64ba71525b6d17fa7fd2b46d7ccc26730ee8c15", 320),
-    "val": ("572a88b9cd658a661cab93678d63d1075d26c7d09335316690b91bfa7535b574", 40),
-    "canary": ("d67f2c63f0cc1035fd2bfdeda3f0112f0d0c4332b9bb48a697318a7428bb3a1b", 4),
+    "train_pool": ("d3627e22c15606e559f3dc5bb1719e0229280e165d5853757e408448de1a75bc", 320),
+    "val": ("e17930c2d9e901d833b17571673a5417b8ad8da10ea455d4b726d24969692338", 40),
+    "canary": ("e37c86eb68315137deca10c8210edff40a508d86596ac4e099bb5c32ff3c5769", 4),
 }
 
 
@@ -63,8 +63,24 @@ def test_package_and_grader_import_without_loading_verifiers() -> None:
     assert proc.returncode == 0, proc.stderr
 
 
-def test_package_module_and_grader_report_one_version() -> None:
-    assert fixedpoint_hw_verify.__version__ == version("fixedpoint-hw-verify") == GRADER_VERSION
+def test_package_version_and_grader_version_are_recorded_separately() -> None:
+    assert fixedpoint_hw_verify.__version__ == version("fixedpoint-hw-verify") == "0.1.2"
+    assert GRADER_VERSION == "0.1.1"
+
+
+def test_changelog_and_packaging_agree_on_the_versions() -> None:
+    root = Path(__file__).resolve().parents[1]
+    if not (root / "CHANGELOG.md").is_file() or not (root / "pyproject.toml").is_file():
+        pytest.skip("CHANGELOG.md and pyproject.toml are not present next to tests/")
+    changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+    pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
+    manifest = json.loads(files("fixedpoint_hw_verify").joinpath("data", "MANIFEST.json").read_text(encoding="utf-8"))
+    package, grader, revision = fixedpoint_hw_verify.__version__, GRADER_VERSION, manifest["task_text_revision"]
+    assert f'version = "{package}"' in pyproject
+    headings = [line for line in changelog.splitlines() if line.startswith("## ")]
+    assert headings[0] == f"## Package {package}" and f"## Grader {grader}" in headings
+    assert f"| {package} | {grader} | {revision} | proposed first public version |" in changelog
+    assert package in manifest["rendered_by"]
 
 
 def test_readme_names_every_allowed_import() -> None:
