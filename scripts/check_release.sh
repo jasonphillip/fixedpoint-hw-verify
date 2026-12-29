@@ -14,9 +14,12 @@ trap 'rm -rf "$WORK"' EXIT
 step() { printf '\n==> %s\n' "$*"; }
 
 # Validate one split with the framework (no model) and require every task to be valid.
-validate_split() { # <split> <expected-total>
+# The name "default" passes no split, which is the documented command.
+validate_split() { # <split or "default"> <expected-total>
   local out="$WORK/vf-$1"
-  if ! uv run --no-sync vf-validate fixedpoint-hw-verify --taskset.split "$1" --runtime.type subprocess \
+  local split_args=()
+  [ "$1" = default ] || split_args=(--taskset.split "$1")
+  if ! uv run --no-sync vf-validate fixedpoint-hw-verify "${split_args[@]}" --runtime.type subprocess \
     -o "$out" >"$out.log" 2>&1; then
     cat "$out.log"
     return 1
@@ -47,7 +50,7 @@ step "3/7 Unit and release tests, framework installed"
 uv run --no-sync pytest -n auto -q -rs
 
 step "4/7 Framework validation without a model"
-validate_split val 40
+validate_split default 40
 validate_split canary 4
 
 step "5/7 Build the wheel and the source archive, then inspect both"

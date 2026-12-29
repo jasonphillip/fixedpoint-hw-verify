@@ -19,9 +19,11 @@ PACKAGE = "fixedpoint_hw_verify"
 MODULES = ("__init__", "generator", "prompts", "reference", "sandbox_grader", "solvers", "specs", "taskset")
 PUBLIC_SPLITS = ("canary", "train_pool", "val")
 
-PACKAGE_FILES = {f"{PACKAGE}/{name}.py" for name in MODULES} | {
-    f"{PACKAGE}/data/{name}.jsonl" for name in PUBLIC_SPLITS
-}
+PACKAGE_FILES = (
+    {f"{PACKAGE}/{name}.py" for name in MODULES}
+    | {f"{PACKAGE}/data/{name}.jsonl" for name in PUBLIC_SPLITS}
+    | {f"{PACKAGE}/data/MANIFEST.json"}
+)
 SDIST_EXTRA_FILES = {
     ".gitignore",
     "CHANGELOG.md",
@@ -37,6 +39,7 @@ SDIST_EXTRA_FILES = {
     "tests/test_import_policy_and_typing.py",
     "tests/test_lut_full_domain_and_ties.py",
     "tests/test_math_and_splits.py",
+    "tests/test_public_usability.py",
     "tests/test_release.py",
 }
 # A licence file is allowed in both archives once the project has one.

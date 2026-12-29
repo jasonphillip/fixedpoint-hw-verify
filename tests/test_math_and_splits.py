@@ -118,8 +118,8 @@ def test_frozen_splits_counts_stratification_and_disjointness() -> None:
 
 
 def test_verifiers_v1_taskset_discovery_and_views() -> None:
-    ts_default = FixedPointHWVerifyTaskset(FixedPointHWVerifyConfig())
-    tasks_test = list(ts_default)
+    ts_held_out = FixedPointHWVerifyTaskset(FixedPointHWVerifyConfig(split="held_out_test"))
+    tasks_test = list(ts_held_out)
     assert len(tasks_test) == 60
 
     ts_canary = FixedPointHWVerifyTaskset(FixedPointHWVerifyConfig(split="canary"))

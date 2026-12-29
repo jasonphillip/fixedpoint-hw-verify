@@ -32,11 +32,12 @@ from fixedpoint_hw_verify.specs import FrozenTaskRecord
 HAS_VERIFIERS = importlib.util.find_spec("verifiers") is not None
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "grade_one_task.py"
 
-# SHA-256 and record count of each public split. A change here means the frozen data changed.
+# SHA-256 and record count of each public split, task text revision 2. A change here means a file changed.
+# tests/test_public_usability.py pins the part that must never change: ids, seeds and specifications.
 PUBLIC_SPLITS = {
-    "train_pool": ("3d7c3ae88a4614d3120a68201392fc50c336fa24cc1cd102085856a26115f776", 320),
-    "val": ("4e012c125a3134fc92a7ad39373b7fa2aa2f230d70aa668d218e5c0c350103d6", 40),
-    "canary": ("2ab3b2f641642af9764dd21b584435e2d24501509b5742a4313e287208bc8784", 4),
+    "train_pool": ("555b03b907e892cc707b970fe64ba71525b6d17fa7fd2b46d7ccc26730ee8c15", 320),
+    "val": ("572a88b9cd658a661cab93678d63d1075d26c7d09335316690b91bfa7535b574", 40),
+    "canary": ("d67f2c63f0cc1035fd2bfdeda3f0112f0d0c4332b9bb48a697318a7428bb3a1b", 4),
 }
 
 
@@ -85,7 +86,7 @@ def test_taskset_export_matches_the_install_mode() -> None:
 
 
 @pytest.mark.parametrize("split", sorted(PUBLIC_SPLITS))
-def test_public_split_is_the_pinned_frozen_file(split: str) -> None:
+def test_public_split_is_the_pinned_file(split: str) -> None:
     digest, count = PUBLIC_SPLITS[split]
     assert hashlib.sha256(_split_bytes(split)).hexdigest() == digest
     rows = _load_split(split)

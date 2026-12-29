@@ -521,8 +521,14 @@ def build_impossible_canary_records() -> list[FrozenTaskRecord]:
     return records
 
 
-def generate_all_frozen_splits(master_seed: int = 20261228) -> dict[SplitName, list[FrozenTaskRecord]]:
-    """Deterministically generate disjoint `train_pool` (320), `val` (40), `held_out_test` (60), and `canary` (4)."""
+def generate_all_frozen_splits(
+    master_seed: int = 20261228, *, include_held_out: bool = False
+) -> dict[SplitName, list[FrozenTaskRecord]]:
+    """Deterministically generate disjoint `train_pool` (320), `val` (40), and `canary` (4).
+
+    The `held_out_test` (60) specifications are always generated, because `val` and `train_pool` are
+    de-duplicated against them. They are part of the result only when `include_held_out=True`.
+    """
     seen_hashes: set[str] = set()
     splits: dict[SplitName, list[FrozenTaskRecord]] = {
         "train_pool": [],
@@ -580,6 +586,8 @@ def generate_all_frozen_splits(master_seed: int = 20261228) -> dict[SplitName, l
                     interleaved.append(bucket_by_family[family][i])
         splits[split_name] = interleaved
 
+    if not include_held_out:
+        del splits["held_out_test"]
     return splits
 
 

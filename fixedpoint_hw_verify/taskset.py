@@ -127,7 +127,7 @@ class FixedPointTask(vf.Task[FixedPointTaskData, vf.State, FixedPointTaskConfig]
 class FixedPointHWVerifyConfig(vf.TasksetConfig):
     """Dataset and procedural stream options for `FixedPointHWVerifyTaskset`."""
 
-    split: SplitName = "held_out_test"
+    split: SplitName = "val"
     mode: Literal["frozen", "procedural"] = "frozen"
     family: TaskFamily | Literal["all"] = "all"
     difficulty: Difficulty | Literal["all"] = "all"
@@ -147,6 +147,12 @@ class FixedPointHWVerifyTaskset(vf.Taskset[FixedPointTask, FixedPointHWVerifyCon
 
     def _load_frozen(self) -> Iterator[FixedPointTask]:
         data_file = files("fixedpoint_hw_verify").joinpath("data", f"{self.config.split}.jsonl")
+        if not data_file.is_file():
+            raise FileNotFoundError(
+                f"Split {self.config.split!r} is not in this installation of fixedpoint-hw-verify. "
+                "The distributed splits are 'train_pool', 'val' and 'canary'. "
+                "The held-out split is not distributed, and no other split is used in its place."
+            )
         raw_text = data_file.read_text(encoding="utf-8")
         for line in raw_text.splitlines():
             if not line.strip():

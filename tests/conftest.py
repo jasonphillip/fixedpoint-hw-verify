@@ -20,8 +20,6 @@ HAS_HELD_OUT = files("fixedpoint_hw_verify").joinpath("data", "held_out_test.jso
 
 collect_ignore: list[str] = [] if HAS_VERIFIERS else ["test_math_and_splits.py"]
 
-# This test reads the held-out split through the taskset default, so its source does not name the split.
-_READS_HELD_OUT_BY_DEFAULT = frozenset({"test_verifiers_v1_taskset_discovery_and_views"})
 _HELD_OUT_LITERAL = '"held_out' + '_test"'
 
 
@@ -33,6 +31,5 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         function = getattr(item, "function", None)
         if function is None:
             continue
-        name = getattr(item, "originalname", None) or item.name
-        if name in _READS_HELD_OUT_BY_DEFAULT or _HELD_OUT_LITERAL in inspect.getsource(function):
+        if _HELD_OUT_LITERAL in inspect.getsource(function):
             item.add_marker(skip)

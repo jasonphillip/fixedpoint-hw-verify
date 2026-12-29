@@ -111,6 +111,10 @@ budgets and reset values of the block.
 | `lut_nonlinear` | `design_and_eval_lut(queries)` | A lookup table with linear interpolation for `tanh`, `sigmoid`, `exp` or `1/sqrt`. The answer chooses the table size, the entry width and the entries. | The table fits the stated memory bit budget. On every input of the domain, the error stays inside the stated bound and the returned output equals the interpolator output. |
 | `watchdog_fsm` | `simulate_watchdog(ticks)` | Clocked watchdog and latch state machines with reset, re-arm, heartbeat and lockout rules. | The output for a prefix of the input equals the prefix of the output. A short glitch does not trip. A lasting fault trips before the deadline. |
 
+A lookup-table task checks two different things, and the task text states both. The table may miss the ideal
+function value by the stated number of output steps. The returned query outputs have no such tolerance: each must
+be exactly what the interpolator computes from the returned table, with ties rounded to even.
+
 ## Tasks in this release
 
 | split | tasks | in this release | purpose |
@@ -121,30 +125,38 @@ budgets and reset values of the block.
 | `held_out_test` | 60 | no | held-out evaluation |
 
 The full task set has 424 tasks. Of these, 420 are ordinary tasks and 4 are control tasks. This release holds 364
-tasks. The held-out split is not distributed.
+tasks. The held-out split is not distributed. It is not a secret test set. The generator in this package can
+rebuild its specifications when it is called with `include_held_out=True`. By default the generator returns the
+three public splits only.
 
 A control task is built to be unsolvable. The expected reward is 0.0 for every answer, the reference answer
 included. Control tasks are separate from ordinary tasks, so do not count them in a pass rate. A reward above 0.0
 on a control task would point to a fault in the grader or in the setup around it.
 
-The task set reads `held_out_test` when no split is named. That file is absent here, so the default fails with a
-`FileNotFoundError`. Name a split with `split="val"` in Python or `--taskset.split val` on the command line.
+With no split named, the task set loads `val`, the public validation split. Name another split with
+`split="train_pool"` in Python or `--taskset.split train_pool` on the command line. A request for `held_out_test`
+fails in this release with an error that says so. No other split is loaded in its place.
 
-The task text stored in the three split files is the text of version 0.1.0. Task text that `build_prompt` writes
-now has two more lines: the import rule above and, for lookup-table tasks, the definition of the tie rule. The
-stored text does not have them.
+The split files hold task text revision 2. It is the output of `build_prompt` for the same records: revision 2
+has the ids, seeds and specifications of revision 1, the text of package 0.1.0, and differs only in the prompt
+field. The text now states the import rule and, for lookup-table tasks, the definition of the tie rule. A reader
+of the files and a user of the task set get the same text. `fixedpoint_hw_verify/data/MANIFEST.json` records the
+revision and the file hashes.
 
 ## Use with Verifiers
 
 ```bash
 pip install '.[verifiers]'
-vf-validate fixedpoint-hw-verify --taskset.split val --runtime.type subprocess
+vf-validate fixedpoint-hw-verify --runtime.type subprocess
 vf-validate fixedpoint-hw-verify --taskset.split canary --runtime.type subprocess
 ```
 
-`vf-validate` uses no model. For each ordinary task it checks that the reference answer passes and that an
-unedited starter function fails. For each control task it checks that the reference answer fails. A model run uses
-`vf-run fixedpoint-hw-verify --taskset.split val -m <model>` and a model endpoint.
+The first command checks the 40 validation tasks, the default split. `vf-validate` uses no model. For each
+ordinary task it checks that the reference answer passes and that an unedited starter function fails. For each
+control task it checks that the reference answer fails.
+
+A model run uses `vf-run fixedpoint-hw-verify -m <model>` and a model endpoint. The release checks do not run
+that command, because it needs a model.
 
 ## What the checks show, and what needs more compute
 
@@ -174,8 +186,8 @@ grader. The package holds no model, no model outputs and no training code.
 ## Versions
 
 Version 0.1.1 is the first public version. It corrects the import handling and the lookup-table check of version
-0.1.0, which was not published. `CHANGELOG.md` lists each correction with a command that reproduces it. A result
-that was graded with 0.1.0 belongs to 0.1.0, because two of the corrections can change a grade.
+0.1.0, which was not published, and it carries task text revision 2. `CHANGELOG.md` lists each correction with a
+command that reproduces it. A result that was graded with 0.1.0 belongs to 0.1.0 and to task text revision 1.
 
 `fixedpoint_hw_verify.__version__` and `fixedpoint_hw_verify.sandbox_grader.GRADER_VERSION` name the version in
 use. Record them with every result.
@@ -191,8 +203,8 @@ scripts/check_release.sh
 ```
 
 `scripts/check_release.sh` runs every check that the continuous-integration workflow runs. It covers lint, tests,
-`vf-validate` on the validation and control splits, the build, an inspection of the wheel and the source archive,
-and a clean install of the wheel without Verifiers.
+`vf-validate` on the default split and on the control split, the build, an inspection of the wheel and the source
+archive, and a clean install of the wheel without Verifiers.
 
 Ten tests need the held-out split. They are skipped when it is absent, and `pytest` names them. Without Verifiers
 installed, the tests that need it are left out.
@@ -206,7 +218,7 @@ fixedpoint_hw_verify/
   generator.py        task generator
   solvers.py          reference answers and shortcut-answer probes
   taskset.py          Verifiers v1 task set
-  data/               train_pool.jsonl, val.jsonl, canary.jsonl
+  data/               train_pool.jsonl, val.jsonl, canary.jsonl, MANIFEST.json
 examples/grade_one_task.py
 tests/
 scripts/check_release.sh, scripts/check_dist.py

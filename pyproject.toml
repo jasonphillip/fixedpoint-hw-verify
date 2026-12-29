@@ -69,7 +69,7 @@ only-include = [
 ]
 
 [tool.verifiers.eval]
-num_examples = 60
+num_examples = 40
 rollouts_per_example = 1
 
 [tool.ruff]
