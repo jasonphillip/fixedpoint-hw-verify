@@ -1,0 +1,21 @@
+# Build and test outputs
+dist/
+build/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Run folders that `vf-validate` and `vf-run` write
+outputs/
+
+# The held-out split is not distributed with this repository
+fixedpoint_hw_verify/data/held_out_test.jsonl
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
