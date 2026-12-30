@@ -1,8 +1,9 @@
 """Release checks that use only the public data and the base install.
 
-They cover four things: the package imports without the Verifiers framework, the
+They cover five things: the package imports without the Verifiers framework, the
 three public splits are the pinned frozen files, the reference solver and the
-probe solvers score as expected on public tasks, and the documented example runs.
+probe solvers score as expected on public tasks, the documented example runs, and
+the installed package carries the MIT license.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ import importlib.util
 import json
 import subprocess
 import sys
-from importlib.metadata import version
+from importlib.metadata import distribution, metadata, version
 from importlib.resources import files
 from pathlib import Path
 
@@ -39,6 +40,8 @@ PUBLIC_SPLITS = {
     "val": ("e17930c2d9e901d833b17571673a5417b8ad8da10ea455d4b726d24969692338", 40),
     "canary": ("e37c86eb68315137deca10c8210edff40a508d86596ac4e099bb5c32ff3c5769", 4),
 }
+# SHA-256 of the LICENSE file: the MIT license text with the copyright line of this project.
+LICENSE_SHA256 = "2c868e17912d3c410b5b4265c0ffd0abbb7ce011ae30aa4ea92c91a143cb5ecf"
 
 
 def _split_bytes(split: str) -> bytes:
@@ -79,8 +82,27 @@ def test_changelog_and_packaging_agree_on_the_versions() -> None:
     assert f'version = "{package}"' in pyproject
     headings = [line for line in changelog.splitlines() if line.startswith("## ")]
     assert headings[0] == f"## Package {package}" and f"## Grader {grader}" in headings
-    assert f"| {package} | {grader} | {revision} | proposed first public version |" in changelog
+    assert f"| {package} | {grader} | {revision} | first public version |" in changelog
     assert package in manifest["rendered_by"]
+
+
+def test_license_file_is_the_pinned_mit_text() -> None:
+    license_file = Path(__file__).resolve().parents[1] / "LICENSE"
+    if not license_file.is_file():
+        pytest.skip("LICENSE is not present next to tests/")
+    text = license_file.read_bytes()
+    assert hashlib.sha256(text).hexdigest() == LICENSE_SHA256
+    assert text.startswith(b"MIT License\n\nCopyright (c) 2026 ")
+
+
+def test_installed_package_declares_the_mit_license_and_holds_its_text() -> None:
+    declared = metadata("fixedpoint-hw-verify")
+    assert declared.get_all("License-Expression") == ["MIT"]
+    assert declared.get_all("License-File") == ["LICENSE"]
+    copies = [entry for entry in distribution("fixedpoint-hw-verify").files or [] if entry.name == "LICENSE"]
+    assert len(copies) == 1, copies
+    assert copies[0].parts[-2] == "licenses" and copies[0].parts[0].endswith(".dist-info"), copies[0]
+    assert hashlib.sha256(copies[0].read_binary()).hexdigest() == LICENSE_SHA256
 
 
 def test_readme_names_every_allowed_import() -> None:

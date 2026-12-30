@@ -5,6 +5,7 @@ description = "CPU grader and Verifiers v1 task set for fixed-point hardware mod
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 license = "MIT"
+license-files = ["LICENSE"]
 keywords = [
     "fixed-point",
     "dsp",
@@ -65,6 +66,7 @@ only-include = [
     "docs",
     "README.md",
     "CHANGELOG.md",
+    "LICENSE",
     "pyproject.toml",
     "uv.lock",
 ]

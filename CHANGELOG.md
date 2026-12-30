@@ -10,11 +10,11 @@ The package version and the grader version are separate numbers.
 | --- | --- | --- | --- |
 | 0.1.0 | 0.1.0 | 1 | no |
 | 0.1.1 | 0.1.1 | 2 | no |
-| 0.1.2 | 0.1.1 | 3 | proposed first public version |
+| 0.1.2 | 0.1.1 | 3 | first public version |
 
 ## Package 0.1.2
 
-The proposed first public version. The grader is 0.1.1, unchanged.
+The first public version. The grader is 0.1.1, unchanged.
 
 ### Task text revision 3
 
@@ -55,6 +55,7 @@ it is called with `include_held_out=True`. The held-out split is not a secret te
   optional `verifiers` extra.
 - The held-out split is not distributed.
 - `docs/study-2026-12.md` records one earlier study that used package 0.1.0, with its aggregate results and limits.
+- The project has the MIT license. The `LICENSE` file is part of the wheel and of the source archive.
 
 ## Grader 0.1.1
 

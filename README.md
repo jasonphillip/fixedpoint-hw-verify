@@ -193,13 +193,14 @@ Three numbers describe a result. Record all three with every result.
 - The task text revision, recorded in `fixedpoint_hw_verify/data/MANIFEST.json`. This package holds revision 3.
 
 Grader 0.1.1 corrects the import handling and the lookup-table check of grader 0.1.0. No earlier package version
-was published. `CHANGELOG.md` lists each change with a command that reproduces it.
+was published. [`CHANGELOG.md`](CHANGELOG.md) lists each change with a command that reproduces it.
 
 ## Historical study
 
-Package 0.1.0 was used in one fine-tuning study in December 2026. `docs/study-2026-12.md` gives its aggregate
-results, the checks behind them and their limits. That study read task text revision 1 and used grader 0.1.0. Its
-numbers are not results of the current task text.
+Package 0.1.0 was used in one fine-tuning study in December 2026.
+[`docs/study-2026-12.md`](docs/study-2026-12.md) gives its aggregate results, the checks behind them and their
+limits. That study read task text revision 1 and used grader 0.1.0. Its numbers are not results of the current
+task text.
 
 ## Development
 
@@ -233,7 +234,12 @@ tests/
 scripts/check_release.sh, scripts/check_dist.py
 docs/study-2026-12.md
 CHANGELOG.md
+LICENSE
 ```
+
+## License
+
+This project is released under the MIT license. See [`LICENSE`](LICENSE).
 
 ## Acknowledgements
 
