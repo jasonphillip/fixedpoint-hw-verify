@@ -7,8 +7,10 @@ lookup-table interpolator or a watchdog state machine. The answer is a Python fu
 grader runs the function in a separate process. It gives a reward of 1.0 only when every output integer matches
 the reference and the constraint stated in the task holds. Otherwise the reward is 0.0.
 
-The reference is a Python model. Nothing in this package was run on an FPGA or in an HDL simulator. The grader
-limits what an answer can do, and those limits are no security boundary.
+The reference is a Python model, and the grader runs on a CPU. For 24 tasks the reference datapath was also built
+with real tools: SmartHLS C-to-RTL, RTL co-simulation, Synplify Pro synthesis and Libero SoC place and route at
+125 MHz for an MPFS250T. [`docs/synthesis-qor.md`](docs/synthesis-qor.md) holds the numbers. No bitstream was made
+and no device was programmed. The grader limits what an answer can do, and those limits are no security boundary.
 
 You can grade answers directly with `grade_candidate`, which needs only Python and `pydantic`. You can also run
 the package as a [Verifiers](https://github.com/PrimeIntellect-ai/verifiers) v1 task set, for model evaluation or
@@ -158,13 +160,39 @@ control task it checks that the reference answer fails.
 A model run uses `vf-run fixedpoint-hw-verify -m <model>` and a model endpoint. The release checks do not run
 that command, because it needs a model.
 
+## Synthesis and timing receipts
+
+`fixedpoint_hw_verify/receipts/synthesis_receipts.jsonl` holds one receipt for each of 24 tasks: the tool versions, the
+number of co-simulated calls, the post-synthesis resource counts and the post-route timing slack at an 8 ns clock.
+The C++ sources of the 24 cores are in `hardware/smarthls/<task_id>/`.
+
+```python
+from fixedpoint_hw_verify.qor import grade_candidate_with_receipt, receipt_for
+
+receipt = receipt_for("val-mac-easy-010")
+print(receipt.resources.lut4, receipt.resources.dff, receipt.timing.setup_slack_ns)
+outcome = grade_candidate_with_receipt(spec, entry_fn, answer, task_id="val-mac-easy-010")
+print(outcome.reward, outcome.reference_in_hardware)
+```
+
+The reward of `grade_candidate_with_receipt` is the plain grade unless you pass `require_receipt=True` or resource
+limits. `grade_candidate` and the Verifiers task set are unchanged. The tables and the limits of this evidence are
+in [`docs/synthesis-qor.md`](docs/synthesis-qor.md). The companion repository
+[`proof-to-silicon-bench`](https://github.com/jasonphillip/proof-to-silicon-bench) extends these 24 hardware cores with
+multi-layer verification gates across Lean 4 specification witnesses, C-to-RTL, synthesis pruning, post-route timing and
+PolarFire SoC NPU silicon.
+
 ## What the checks show, and what needs more compute
 
-- The reference for each task is a Python integer model. No task in this package was synthesized, simulated in an
-  HDL simulator or run on an FPGA. A reward of 1.0 means that the Python answer matched the Python reference on
-  the vectors of that run.
+- The reference for each task is a Python integer model. A reward of 1.0 means that the Python answer matched the
+  Python reference on the vectors of that run.
+- For 24 tasks (20 of `val` and the 4 controls) a C++ implementation of the reference was co-simulated at RTL
+  level, synthesized, and placed and routed at 125 MHz. The other 340 tasks were not synthesized and not simulated
+  in an HDL simulator. No bitstream was made and no device was programmed. A receipt is evidence about the
+  reference of a task. It is no evidence about an answer.
 - Memory bits and accumulator widths are limits in the task text. The grader checks them with integer arithmetic.
-  It does not measure device resources or timing.
+  It does not measure device resources or timing. The optional module `fixedpoint_hw_verify.qor` reads the measured
+  resource counts and the timing slack of the 24 receipts.
 - Quantizer, filter and watchdog tasks use fixed corner vectors plus random vectors. An answer that is wrong only
   on inputs outside those vectors can pass. Lookup-table tasks are the exception. The grader checks the error
   bound and the returned outputs on every input of the domain.
@@ -228,11 +256,15 @@ fixedpoint_hw_verify/
   generator.py        task generator
   solvers.py          reference answers and shortcut-answer probes
   taskset.py          Verifiers v1 task set
+  qor.py              synthesis receipts and the optional receipt-backed grade
   data/               train_pool.jsonl, val.jsonl, canary.jsonl, MANIFEST.json
+  receipts/           synthesis_receipts.jsonl
+hardware/smarthls/    C++ cores of the 24 tasks that have a receipt (not part of the Python package)
 examples/grade_one_task.py
 tests/
 scripts/check_release.sh, scripts/check_dist.py
 docs/study-2026-12.md
+docs/synthesis-qor.md
 CHANGELOG.md
 LICENSE
 ```

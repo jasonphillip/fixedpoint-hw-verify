@@ -12,6 +12,23 @@ The package version and the grader version are separate numbers.
 | 0.1.1 | 0.1.1 | 2 | no |
 | 0.1.2 | 0.1.1 | 3 | first public version |
 
+### Not yet in a published version: synthesis and timing receipts
+
+Added after package 0.1.2. The grader, the task data and the Verifiers task set are unchanged.
+
+- `fixedpoint_hw_verify/receipts/synthesis_receipts.jsonl`: one receipt for each of 24 tasks (5 `val` tasks and the
+  control task of each family). A C++ implementation of the reference was compared with the Python reference,
+  co-simulated at RTL level, synthesized, and placed and routed at an 8 ns clock for an MPFS250T.
+- `fixedpoint_hw_verify.qor`: reads the receipts. `grade_candidate_with_receipt` returns the plain grade together
+  with the receipt of the task. On request it gives a reward only when the reference hardware exists, meets timing
+  and stays inside resource limits.
+- `hardware/smarthls/<task_id>/`: the C++ sources. `docs/synthesis-qor.md`: the tables and their limits.
+- The README no longer says that nothing was run in an HDL simulator. It says what was run and for which tasks.
+
+```bash
+pytest tests/test_qor.py -q
+```
+
 ## Package 0.1.2
 
 The first public version. The grader is 0.1.1, unchanged.

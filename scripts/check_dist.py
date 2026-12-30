@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "fixedpoint_hw_verify"
-MODULES = ("__init__", "generator", "prompts", "reference", "sandbox_grader", "solvers", "specs", "taskset")
+MODULES = ("__init__", "generator", "prompts", "qor", "reference", "sandbox_grader", "solvers", "specs", "taskset")
 PUBLIC_SPLITS = ("canary", "train_pool", "val")
 LICENSE_FILE = "LICENSE"
 LICENSE_EXPRESSION = "MIT"
@@ -31,7 +31,7 @@ LICENSE_EXPRESSION = "MIT"
 PACKAGE_FILES = (
     {f"{PACKAGE}/{name}.py" for name in MODULES}
     | {f"{PACKAGE}/data/{name}.jsonl" for name in PUBLIC_SPLITS}
-    | {f"{PACKAGE}/data/MANIFEST.json"}
+    | {f"{PACKAGE}/data/MANIFEST.json", f"{PACKAGE}/receipts/synthesis_receipts.jsonl"}
 )
 SDIST_EXTRA_FILES = {
     ".gitignore",
@@ -42,6 +42,7 @@ SDIST_EXTRA_FILES = {
     "pyproject.toml",
     "uv.lock",
     "docs/study-2026-12.md",
+    "docs/synthesis-qor.md",
     "examples/grade_one_task.py",
     "scripts/check_dist.py",
     "scripts/check_release.sh",
@@ -51,6 +52,7 @@ SDIST_EXTRA_FILES = {
     "tests/test_lut_full_domain_and_ties.py",
     "tests/test_math_and_splits.py",
     "tests/test_public_usability.py",
+    "tests/test_qor.py",
     "tests/test_release.py",
     "tests/test_study_note.py",
 }
