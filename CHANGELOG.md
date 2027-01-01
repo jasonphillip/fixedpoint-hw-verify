@@ -11,10 +11,31 @@ The package version and the grader version are separate numbers.
 | 0.1.0 | 0.1.0 | 1 | no |
 | 0.1.1 | 0.1.1 | 2 | no |
 | 0.1.2 | 0.1.1 | 3 | first public version |
+| 0.1.3 | 0.1.1 | 4 | correction of one line in the watchdog task text; synthesis and timing receipts |
 
-### Not yet in a published version: synthesis and timing receipts
+## Package 0.1.3
 
-Added after package 0.1.2. The grader, the task data and the Verifiers task set are unchanged.
+The grader is 0.1.1, unchanged.
+
+### Task text revision 4
+
+The safety rule of the watchdog tasks said "Once in `ACTIVE` (`state == 1`)" for every variant. That is right for
+`window_blanking_wdt` and `escalating_lockout_wdt`. In `hysteresis_latch`, state 0 is `ACTIVE` and state 1 is
+`TRIPPED`, as the list of states and the transition rules of the same text say. The rule now names state 0 there.
+
+Revision 4 changes one line in 30 records, all of the variant `hysteresis_latch`: 26 in `train_pool`, 3 in `val`
+and 1 in `canary`. The other 334 records are byte-identical to revision 3. Ids, seeds and specifications are the
+same in every record. The grader and the reference models never read the task text and did not change. A result
+that was measured on one of the 30 records with revision 3 comes from a text with this contradiction.
+
+```bash
+pytest tests/test_public_usability.py -q
+```
+
+### Synthesis and timing receipts
+
+On `main` since 2026-12-30, with the version number 0.1.2. The receipts do not change the grader, the task data or
+the Verifiers task set.
 
 - `fixedpoint_hw_verify/receipts/synthesis_receipts.jsonl`: one receipt for each of 24 tasks (5 `val` tasks and the
   control task of each family). A C++ implementation of the reference was compared with the Python reference,

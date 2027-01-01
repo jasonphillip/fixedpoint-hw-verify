@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from fixedpoint_hw_verify.taskset import FixedPointHWVerifyTaskset
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 __all__ = ["FixedPointHWVerifyTaskset"]
 
 

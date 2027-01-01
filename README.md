@@ -139,7 +139,7 @@ With no split named, the task set loads `val`, the public validation split. Name
 `split="train_pool"` in Python or `--taskset.split train_pool` on the command line. A request for `held_out_test`
 fails in this release with an error that says so. No other split is loaded in its place.
 
-The split files hold task text revision 3. It is the output of `build_prompt` for the same records: every
+The split files hold task text revision 4. It is the output of `build_prompt` for the same records: every
 revision has the ids, seeds and specifications of revision 1, the text of package 0.1.0, and differs only in the
 prompt field. The text states the import rule and, for lookup-table tasks, the definition of the tie rule. A
 reader of the files and a user of the task set get the same text. `fixedpoint_hw_verify/data/MANIFEST.json`
@@ -215,10 +215,10 @@ grader. The package holds no model, no model outputs and no training code.
 
 Three numbers describe a result. Record all three with every result.
 
-- The package version, `fixedpoint_hw_verify.__version__`. This package is 0.1.2.
+- The package version, `fixedpoint_hw_verify.__version__`. This package is 0.1.3.
 - The grader version, `fixedpoint_hw_verify.sandbox_grader.GRADER_VERSION`. It is 0.1.1 and changes only when
   grading changes.
-- The task text revision, recorded in `fixedpoint_hw_verify/data/MANIFEST.json`. This package holds revision 3.
+- The task text revision, recorded in `fixedpoint_hw_verify/data/MANIFEST.json`. This package holds revision 4.
 
 Grader 0.1.1 corrects the import handling and the lookup-table check of grader 0.1.0. No earlier package version
 was published. [`CHANGELOG.md`](CHANGELOG.md) lists each change with a command that reproduces it.

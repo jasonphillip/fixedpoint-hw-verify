@@ -33,12 +33,12 @@ from fixedpoint_hw_verify.specs import FrozenTaskRecord
 HAS_VERIFIERS = importlib.util.find_spec("verifiers") is not None
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "grade_one_task.py"
 
-# SHA-256 and record count of each public split, task text revision 3. A change here means a file changed.
+# SHA-256 and record count of each public split, task text revision 4. A change here means a file changed.
 # tests/test_public_usability.py pins the part that must never change: ids, seeds and specifications.
 PUBLIC_SPLITS = {
-    "train_pool": ("d3627e22c15606e559f3dc5bb1719e0229280e165d5853757e408448de1a75bc", 320),
-    "val": ("e17930c2d9e901d833b17571673a5417b8ad8da10ea455d4b726d24969692338", 40),
-    "canary": ("e37c86eb68315137deca10c8210edff40a508d86596ac4e099bb5c32ff3c5769", 4),
+    "train_pool": ("bbd9bfbc47a9fc4607a7058152ac36e048aa757c6ff7130a995c5cd5a9ff95a1", 320),
+    "val": ("9a5842dea0b99abb7be875c4b01a4e0cb3eaf71d6d6fb01e77f5a55ffae5ae3a", 40),
+    "canary": ("732538c1da56dafbb6790ef894f91c06b92b45673d7b558019206883f367d80d", 4),
 }
 # SHA-256 of the LICENSE file: the MIT license text with the copyright line of this project.
 LICENSE_SHA256 = "2c868e17912d3c410b5b4265c0ffd0abbb7ce011ae30aa4ea92c91a143cb5ecf"
@@ -67,7 +67,7 @@ def test_package_and_grader_import_without_loading_verifiers() -> None:
 
 
 def test_package_version_and_grader_version_are_recorded_separately() -> None:
-    assert fixedpoint_hw_verify.__version__ == version("fixedpoint-hw-verify") == "0.1.2"
+    assert fixedpoint_hw_verify.__version__ == version("fixedpoint-hw-verify") == "0.1.3"
     assert GRADER_VERSION == "0.1.1"
 
 
@@ -82,7 +82,7 @@ def test_changelog_and_packaging_agree_on_the_versions() -> None:
     assert f'version = "{package}"' in pyproject
     headings = [line for line in changelog.splitlines() if line.startswith("## ")]
     assert headings[0] == f"## Package {package}" and f"## Grader {grader}" in headings
-    assert f"| {package} | {grader} | {revision} | first public version |" in changelog
+    assert f"| {package} | {grader} | {revision} | " in changelog
     assert package in manifest["rendered_by"]
 
 

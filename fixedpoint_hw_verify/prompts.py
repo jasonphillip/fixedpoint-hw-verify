@@ -349,11 +349,12 @@ def _prompt_watchdog(spec: WatchdogFsmSpec, entry_fn: str) -> str:
             f"  - Else (`state == 4`, `LOCKOUT`): remain in `state = 4` until `rst_n == 0`."
         )
 
+    active = 0 if spec.variant == "hysteresis_latch" else 1  # number of the `ACTIVE` state in the list of states above
     safety_doc = (
         f"### Causality & Real-Time Safety Envelope\n"
         f"- Causal synchronous behavior is required: for every prefix length `t`, "
         f"`{entry_fn}(ticks[:t]) == {entry_fn}(ticks)[:t]`.\n"
-        f"- Once in `ACTIVE` (`state == 1`) with valid heartbeats, any isolated soft-fault burst of "
+        f"- Once in `ACTIVE` (`state == {active}`) with valid heartbeats, any isolated soft-fault burst of "
         f"`<= {spec.min_glitch_immunity_ticks}` consecutive ticks must never assert `trip == 1`, while a sustained "
         f"soft fault must assert `trip == 1` within at most `{spec.max_fault_reaction_ticks}` consecutive fault ticks."
     )

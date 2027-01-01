@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 import tomllib
 from importlib.resources import files
 from pathlib import Path
@@ -47,8 +48,15 @@ REVISION_2_SHA256 = {
     "val": "572a88b9cd658a661cab93678d63d1075d26c7d09335316690b91bfa7535b574",
     "canary": "d67f2c63f0cc1035fd2bfdeda3f0112f0d0c4332b9bb48a697318a7428bb3a1b",
 }
+# Revision 3 is the text of package 0.1.2, the first public version.
+REVISION_3_SHA256 = {
+    "train_pool": "d3627e22c15606e559f3dc5bb1719e0229280e165d5853757e408448de1a75bc",
+    "val": "e17930c2d9e901d833b17571673a5417b8ad8da10ea455d4b726d24969692338",
+    "canary": "e37c86eb68315137deca10c8210edff40a508d86596ac4e099bb5c32ff3c5769",
+}
 EXPECTED_COUNTS = {"train_pool": 320, "val": 40, "canary": 4}
 LOOKUP_TABLE_COUNTS = {"train_pool": 80, "val": 10, "canary": 1}
+HYSTERESIS_COUNTS = {"train_pool": 26, "val": 3, "canary": 1}
 
 
 def _data(name: str) -> bytes:
@@ -129,6 +137,21 @@ def test_lookup_table_rounding_rule_is_the_general_rule_with_its_operand_named()
 
 
 @pytest.mark.parametrize("split", PUBLIC_SPLITS)
+def test_the_safety_rule_names_the_active_state_of_the_list_of_states(split: str) -> None:
+    """Revision 3 said `state == 1` for every watchdog variant. In `hysteresis_latch`, state 1 is `TRIPPED`."""
+    hysteresis = 0
+    for rec in _records(split):
+        if rec.family != "watchdog_fsm":
+            continue
+        states = re.search(r"- States: (.*)", rec.prompt)
+        rule = re.search(r"- Once in `ACTIVE` \(`state == (\d)`\)", rec.prompt)
+        assert states and rule, rec.id
+        assert f"`{rule[1]} = ACTIVE`" in states[1], rec.id
+        hysteresis += rec.spec.variant == "hysteresis_latch"
+    assert hysteresis == HYSTERESIS_COUNTS[split]
+
+
+@pytest.mark.parametrize("split", PUBLIC_SPLITS)
 def test_every_revision_keeps_every_id_seed_and_specification(split: str) -> None:
     blob = _data(f"{split}.jsonl")
     assert _specification_sha256(blob) == SPECIFICATION_SHA256[split]
@@ -141,7 +164,7 @@ def test_every_revision_keeps_every_id_seed_and_specification(split: str) -> Non
 
 def test_manifest_describes_the_distributed_files() -> None:
     manifest = json.loads(_data("MANIFEST.json"))
-    assert manifest["task_text_revision"] == 3
+    assert manifest["task_text_revision"] == 4
     assert set(manifest["splits"]) == set(PUBLIC_SPLITS)
     for split, entry in manifest["splits"].items():
         blob = _data(f"{split}.jsonl")
@@ -150,7 +173,8 @@ def test_manifest_describes_the_distributed_files() -> None:
         assert entry["specification_sha256"] == SPECIFICATION_SHA256[split] == _specification_sha256(blob)
         assert entry["revision_1_sha256"] == REVISION_1_SHA256[split] != entry["sha256"]
         assert entry["revision_2_sha256"] == REVISION_2_SHA256[split] != entry["sha256"]
-        assert entry["records_changed_from_revision_2"] == LOOKUP_TABLE_COUNTS[split]
+        assert entry["revision_3_sha256"] == REVISION_3_SHA256[split] != entry["sha256"]
+        assert entry["records_changed_from_revision_3"] == HYSTERESIS_COUNTS[split]
     names = sorted(
         p.name for p in files("fixedpoint_hw_verify").joinpath("data").iterdir() if p.name != HELD_OUT + ".jsonl"
     )

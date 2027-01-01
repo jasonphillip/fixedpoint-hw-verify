@@ -1,6 +1,6 @@
 [project]
 name = "fixedpoint-hw-verify"
-version = "0.1.2"
+version = "0.1.3"
 description = "CPU grader and Verifiers v1 task set for fixed-point hardware models with exact integer answers: quantizers, DSP filters, BRAM-budgeted LUT interpolators and watchdog state machines."
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
